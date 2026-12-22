@@ -1,0 +1,37 @@
+name: Build Windows companion
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - "src/**"
+      - ".github/workflows/build-windows.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Restore
+        run: dotnet restore src/GodotAIStudio.Companion/GodotAIStudio.Companion.csproj
+
+      - name: Publish self-contained Windows x64
+        run: dotnet publish src/GodotAIStudio.Companion/GodotAIStudio.Companion.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o artifacts/GodotAIStudio-Companion-win-x64
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: GodotAIStudio-Companion-win-x64
+          path: artifacts/GodotAIStudio-Companion-win-x64/
+          if-no-files-found: error
