@@ -1,60 +1,51 @@
 # Godot AI Studio
 
-Godot AI Studio is a companion project for Godot Engine 4.x. This repository currently contains an **early Windows local companion prototype**.
+Godot AI Studio is an early Windows local companion for Godot Engine 4.x, with a browser-based interface served locally.
 
-## Current scope
+## Current features
 
-- Local HTTP API bound only to `127.0.0.1:8765`.
-- Bearer-token authentication for project operations.
-- File listing, reading and writing for a restricted set of project file extensions.
-- Optional headless editor validation through a configured Godot executable.
-- GitHub Actions workflow to publish a self-contained Windows x64 build.
+- Local UI at `http://127.0.0.1:8765`.
+- API bound only to `127.0.0.1:8765`.
+- Bearer-token authentication for project API operations.
+- Project file explorer, text editor, file saving and headless Godot validation.
+- Restricted file extensions and 1 MB per-file limit.
+- GitHub Actions build for a self-contained Windows x64 executable.
 
-## Not implemented yet
+## Not implemented
 
-- ChatGPT-to-PC relay or remote MCP endpoint.
+- ChatGPT-to-PC relay or remote MCP endpoint. The UI clearly marks the AI assistant as not connected.
 - Android companion.
-- Installer, background service, automatic project discovery or GUI.
-- Production security review. Treat this as a development prototype and use it only on projects you control.
+- Installer, background service or automatic project discovery.
+- Production security review. This is a development prototype; use it only with projects you control and do not expose its port to the internet.
 
 ## Requirements
 
 - Windows 10/11 x64.
-- A Godot 4.x project folder.
-- Godot executable installed locally.
-- .NET 8 SDK is needed only to build locally. GitHub Actions builds the published executable.
+- A Godot 4.x project folder containing `project.godot`.
+- A local Godot executable for the validation button.
+- .NET 8 SDK only if building locally.
 
-## Configuration
+## Run
 
-Set these Windows environment variables before starting the companion:
-
-- `GODOT_PROJECT_ROOT`: absolute path to the Godot project folder (the folder containing `project.godot`).
-- `GODOT_AI_TOKEN`: a random secret of at least 32 characters. Keep it private.
-- `GODOT_EXECUTABLE`: absolute path to `Godot.exe`, used by the validation endpoint.
-
-Example PowerShell session:
+Set these environment variables in PowerShell:
 
 ```powershell
 $env:GODOT_PROJECT_ROOT = "C:\Games\MyGodotProject"
-$env:GODOT_AI_TOKEN = "replace-with-a-long-random-secret"
+$env:GODOT_AI_TOKEN = "replace-with-a-random-secret-of-at-least-32-characters"
 $env:GODOT_EXECUTABLE = "C:\Godot\Godot.exe"
 .\GodotAIStudio.Companion.exe
 ```
 
-The service listens on `http://127.0.0.1:8765`. The `/health` endpoint is unauthenticated; all project endpoints require `Authorization: Bearer <token>`.
+Then open `http://127.0.0.1:8765` and enter the same token in the local UI. The token is kept in page memory only and is not written to browser storage.
 
 ## API
 
 - `GET /health` — health check.
 - `GET /files` — list up to 2,000 supported project files.
 - `GET /file?path=scripts/player.gd` — read a supported file (max 1 MB).
-- `PUT /file` — write a supported file using JSON: `{"path":"scripts/player.gd","content":"..." }`.
-- `POST /validate` — run Godot headless editor validation with fixed arguments (60-second timeout).
+- `PUT /file` — write a supported file using JSON.
+- `POST /validate` — run Godot headless editor validation (60-second timeout).
 
 Allowed extensions: `.gd`, `.tscn`, `.tres`, `.godot`, `.gdshader`, `.cs`, `.json`, `.cfg`.
 
-## Build
-
-The workflow in `.github/workflows/build-windows.yml` runs on pushes to `main` that modify `src/**` or the workflow, and can also be started manually from the Actions tab. Download the generated artifact from a successful workflow run.
-
-This prototype is **not yet connected to ChatGPT**. A separately designed and secured relay will be required for remote ChatGPT access. Android support will be developed and tested as a separate companion.
+The GitHub Actions workflow builds and smoke-tests the Windows companion. A successful local prototype is not a production security review. The ChatGPT relay and Android companion remain future work.
