@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Text;
+using System.Reflection;
 using Microsoft.AspNetCore.Http.Json;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -18,15 +19,16 @@ var projectRoot = Path.GetFullPath(projectRootSetting);
 var allowedExtensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
     { ".gd", ".tscn", ".tres", ".godot", ".gdshader", ".cs", ".json", ".cfg" };
 
-var app = builder.Build();
+var uiResource = Assembly.GetExecutingAssembly().GetManifestResourceStream("GodotAIStudio.Companion.LocalUi.html")
+    ?? throw new InvalidOperationException("The local UI resource is missing.");
+using var uiReader = new StreamReader(uiResource);
+var uiHtml = uiReader.ReadToEnd();
 
-// Serve the local browser interface before the authenticated API middleware.
-app.UseDefaultFiles();
-app.UseStaticFiles();
+var app = builder.Build();
 
 app.Use(async (context, next) =>
 {
-    if (context.Request.Path == "/health")
+    if (context.Request.Path == "/health" || context.Request.Path == "/")
     {
         await next();
         return;
@@ -42,6 +44,8 @@ app.Use(async (context, next) =>
     }
     await next();
 });
+
+app.MapGet("/", () => Results.Content(uiHtml, "text/html; charset=utf-8"));
 
 app.MapGet("/health", () => Results.Ok(new { status = "ok", service = "Godot AI Studio Companion" }));
 
