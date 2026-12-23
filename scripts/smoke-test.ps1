@@ -22,6 +22,8 @@ try {
         } catch { Start-Sleep -Seconds 1 }
     }
     if (-not $ready) { throw "Companion did not become ready on port 8765." }
+    $ui = Invoke-WebRequest -Uri "http://127.0.0.1:8765/" -UseBasicParsing
+    if ($ui.StatusCode -ne 200 -or $ui.Content -notmatch "Godot AI Studio") { throw "Local browser UI did not load." }
     $unauthorized = $false
     try {
         Invoke-WebRequest -Uri "http://127.0.0.1:8765/files" -UseBasicParsing | Out-Null
@@ -44,7 +46,7 @@ try {
         if ($code -in @(400, 404)) { $blocked = $true } else { throw }
     }
     if (-not $blocked) { throw "Path traversal was not rejected." }
-    Write-Host "Smoke tests passed: health, authentication, listing, write/read, path traversal."
+    Write-Host "Smoke tests passed: health, browser UI, authentication, listing, write/read, path traversal."
 }
 finally {
     if (-not $process.HasExited) {
