@@ -5,6 +5,7 @@ on:
     branches: [ main ]
     paths:
       - "src/**"
+      - "scripts/**"
       - ".github/workflows/build-windows.yml"
   workflow_dispatch:
 
@@ -12,7 +13,7 @@ permissions:
   contents: read
 
 jobs:
-  build:
+  build-and-smoke-test:
     runs-on: windows-latest
     steps:
       - name: Checkout
@@ -28,6 +29,10 @@ jobs:
 
       - name: Publish self-contained Windows x64
         run: dotnet publish src/GodotAIStudio.Companion/GodotAIStudio.Companion.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o artifacts/GodotAIStudio-Companion-win-x64
+
+      - name: Runtime smoke tests
+        shell: pwsh
+        run: ./scripts/smoke-test.ps1 -ExecutablePath "./artifacts/GodotAIStudio-Companion-win-x64/GodotAIStudio.Companion.exe"
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
