@@ -49,7 +49,7 @@ public sealed class RelayWorker : BackgroundService
         WebSocketReceiveResult result;
         do
         {
-            result = await socket.ReceiveAsync(buffer, cancellationToken);
+            result = await socket.ReceiveAsync(new ArraySegment<byte>(buffer), cancellationToken);
             if (result.MessageType == WebSocketMessageType.Close) return;
             if (result.MessageType != WebSocketMessageType.Text || stream.Length + result.Count > 1_100_000)
                 throw new InvalidDataException("Invalid or oversized relay message.");
