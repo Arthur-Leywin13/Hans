@@ -20,6 +20,10 @@ var allowedExtensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
 
 var app = builder.Build();
 
+// Serve the local browser interface before the authenticated API middleware.
+app.UseDefaultFiles();
+app.UseStaticFiles();
+
 app.Use(async (context, next) =>
 {
     if (context.Request.Path == "/health")
