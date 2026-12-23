@@ -24,6 +24,11 @@ var uiResource = Assembly.GetExecutingAssembly().GetManifestResourceStream("Godo
 using var uiReader = new StreamReader(uiResource);
 var uiHtml = uiReader.ReadToEnd();
 
+var relayUrl = Environment.GetEnvironmentVariable("GODOT_AI_RELAY_URL");
+var relayToken = Environment.GetEnvironmentVariable("GODOT_AI_RELAY_TOKEN");
+if (!string.IsNullOrWhiteSpace(relayUrl) || !string.IsNullOrWhiteSpace(relayToken))
+    builder.Services.AddHostedService<RelayWorker>();
+
 var app = builder.Build();
 
 app.Use(async (context, next) =>
